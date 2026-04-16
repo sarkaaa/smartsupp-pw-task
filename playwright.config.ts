@@ -21,11 +21,19 @@ export default defineConfig({
 		{ name: "setup", testMatch: /.*\.setup\.ts/ },
 		{
 			name: "chromium",
+			testMatch: "tests/chatbot.spec.ts",
 			use: {
 				...devices["Desktop Chrome"],
 				storageState: "tests/.auth/user.json",
 			},
 			dependencies: ["setup"],
+		},
+		{
+			name: "login management",
+			testMatch: "tests/login.spec.ts",
+			use: {
+				...devices["Desktop Chrome"],
+			},
 		},
 	],
 })

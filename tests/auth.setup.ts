@@ -1,30 +1,26 @@
 import path from "node:path"
-import { expect, test as setup } from "@playwright/test"
+import { test as setup } from "@playwright/test"
+import { LoginPage } from "@/fixtures/LoginPage"
+import { getLoginCredentials } from "@/helpers/general"
 
 const authFile = path.join(__dirname, "./.auth/user.json")
 
 setup("authenticate", async ({ page }) => {
-	// User authentication
-	await page.goto("/")
+	const loginPage = new LoginPage(page)
+	await loginPage.goto()
 
-	await expect(page.getByRole("heading", { name: "Log in" })).toBeVisible()
+	const { email, password } = getLoginCredentials()
 
-	if (!process.env.EMAIL || !process.env.PASSWORD) {
-		throw new Error("User email or password is not set")
-	}
-
-	await page.getByTestId("signin-email").fill(process.env.EMAIL)
-	await page.getByTestId("signin-password").fill(process.env.PASSWORD)
+	await loginPage.fillCredentials(email, password)
 
 	const refreshTokenResponsePromise = page.waitForResponse((response) => response.url().includes("/rest/auth/refresh-token") && response.status() === 200)
 
-	await page.getByTestId("signin-submit").click()
+	await loginPage.submit()
 
 	// Wait until access token is received and the dashboard is loaded
 	await refreshTokenResponsePromise
 
-	await expect(page).toHaveURL("/app/dashboard/home")
-	await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible()
+	await loginPage.expectDashboardLoaded()
 
 	// End of authentication steps.
 	await page.context().storageState({ path: authFile })
