@@ -1,9 +1,10 @@
 ## Test solution
 
-The repository includes automated E2E tests for the **Smartsupp AI Chatbot** feature, implemented with **Playwright**.
+The repository includes automated E2E tests for the **Smartsupp AI Chatbot** feature and the **login flow**, implemented with **Playwright**.
 
 - **Auth setup** — [tests/auth.setup.ts](tests/auth.setup.ts): authenticates against the Smartsupp dashboard and stores the authenticated browser state for the main test suite.
 - **Chatbot E2E tests** — [tests/chatbot.spec.ts](tests/chatbot.spec.ts): covers the full lifecycle of an AI chatbot — creation, editing and deletion.
+- **Login management tests** — [tests/login.spec.ts](tests/login.spec.ts): covers successful login and key negative login scenarios.
 
 ---
 
@@ -30,11 +31,23 @@ Runs before the main test suite as a Playwright setup project:
 
 The test suite uses shared fixtures and helpers to keep test bodies small and reusable:
 
-1. `AiOnboardingPage.ts` provides the page object used for the onboarding wizard.
-2. `testBase.ts` provides shared fixtures, including `aiOnboardingPage` and `newChatbot`.
-3. `createChatbot.ts` contains the reusable chatbot creation flow and generates unique chatbot data for each test run.
-4. `clearStates.ts` contains reusable cleanup helpers for removing chatbots and sources.
-5. The `newChatbot` fixture clears previous chatbots and sources before creating a fresh chatbot for each test.
+1. `LoginPage.ts` provides the page object used by both the authentication setup and the standalone login tests.
+2. `AiOnboardingPage.ts` provides the page object used for the onboarding wizard.
+3. `testBase.ts` provides shared fixtures, including `aiOnboardingPage` and `newChatbot`.
+4. `createChatbot.ts` contains the reusable chatbot creation flow and generates unique chatbot data for each test run.
+5. `clearStates.ts` contains reusable cleanup helpers for removing chatbots and sources.
+6. `general.ts` contains reusable UI helpers plus `getLoginCredentials()`, which validates required environment variables before tests use them.
+7. `data/loginManagement.ts` stores reusable login test inputs and expected validation messages.
+8. The `newChatbot` fixture clears previous chatbots and sources before creating a fresh chatbot for each test.
+
+### Login management
+
+The login tests run in a dedicated Playwright project without a saved authenticated state:
+
+1. Reuse the shared `LoginPage` page object to navigate, fill credentials, submit the form, and assert outcomes.
+2. Validate a successful login using real credentials from environment variables.
+3. Cover negative scenarios for empty credentials, overly long email input, invalid email, and invalid password.
+4. Use shared login data constants and shared expected error messages to keep assertions consistent.
 
 ### Create AI chatbot
 
@@ -140,17 +153,20 @@ pnpm exec playwright show-report
 │   └── workflows/
 │       └── playwright.yml           # GitHub Actions CI workflow running inside a Playwright Docker image
 ├── data/
-│   └── chatbot.ts                   # Shared chatbot test data and onboarding copy
+│   ├── chatbot.ts                   # Shared chatbot test data and onboarding copy
+│   └── loginManagement.ts           # Shared login test inputs and expected messages
 ├── fixtures/
 │   ├── AiOnboardingPage.ts          # Page Object Model for the onboarding wizard
+│   ├── LoginPage.ts                 # Page Object Model for the login page
 │   └── testBase.ts                  # Base test with shared fixtures for onboarding, cleanup, and chatbot creation
 ├── helpers/
 │   ├── clearStates.ts               # Helpers for removing chatbots and sources
 │   ├── createChatbot.ts             # Helper for chatbot creation flow and unique test data
-│   └── general.ts                   # Reusable UI helpers (slider, spin button, card lookup)
+│   └── general.ts                   # Reusable UI helpers and login credential validation
 └── tests/
     ├── auth.setup.ts                # Authentication setup and storage state creation
-    └── chatbot.spec.ts              # AI chatbot E2E tests (create, edit, delete)
+    ├── chatbot.spec.ts              # AI chatbot E2E tests (create, edit, delete)
+    └── login.spec.ts                # Login flow E2E tests
 ```
 
 ---
