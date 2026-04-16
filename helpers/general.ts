@@ -49,4 +49,18 @@ const getChatbotCardByTitle = (page: Page, title: string): Locator => {
 	return page.getByTestId("chatbot-card").filter({ has: titleLocator }).first()
 }
 
-export { changeSliderValue, getChatbotCardByTitle, increaseSpinButtonValue }
+/**
+ * Get the login credentials from the environment variables.
+ * @returns The login credentials
+ */
+const getLoginCredentials = () => {
+	if (!process.env.EMAIL || !process.env.PASSWORD) {
+		throw new Error("EMAIL and PASSWORD must be set in .env for login tests")
+	}
+	return {
+		email: process.env.EMAIL,
+		password: process.env.PASSWORD,
+	}
+}
+
+export { changeSliderValue, getChatbotCardByTitle, getLoginCredentials, increaseSpinButtonValue }
